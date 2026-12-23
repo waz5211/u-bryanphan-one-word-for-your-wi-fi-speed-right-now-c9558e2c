@@ -11,10 +11,15 @@ ENTRY = f"{WORD} — {NOTE}"
 def validate(entry: str, word: str, note: str) -> None:
     assert 1 <= len(entry) <= 180, f"entry must be 1-180 chars, got {len(entry)}"
     assert entry.encode("utf-8").decode("utf-8") == entry
-    assert word and " " not in word, "first token must be a single word"
+    assert entry == entry.strip() and "\n" not in entry and "\r" not in entry, (
+        "entry must be a single line with no surrounding whitespace"
+    )
+    assert word and word.isalpha() and " " not in word, "first token must be a single word"
     assert entry.split()[0] == word
+    assert entry.startswith(f"{word} — "), "entry must open with the word, then an em dash"
+    assert note and note == note.strip(), "note must be non-empty with no surrounding whitespace"
     assert len(note) <= 100, f"note must be at most 100 chars, got {len(note)}"
-    assert len(note.split()) <= 8, f"note must be at most 8 words, got {len(note.split())}"
+    assert 1 <= len(note.split()) <= 8, f"note must be 1-8 words, got {len(note.split())}"
 
 
 def main() -> None:
